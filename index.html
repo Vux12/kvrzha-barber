@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kvrzha Berber – Zakazivanje</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #f5f0e8;
+      --dark: #0a0a0a;
+      --brown: #111111;
+      --gold: #c9a84c;
+      --gold-light: #e6c875;
+      --red: #8b2020;
+      --gray: #8a7f74;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--dark);
+      color: var(--cream);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Background texture */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 20% 10%, rgba(201,168,76,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 80%, rgba(139,32,32,0.06) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── HEADER ── */
+    header {
+      padding: 48px 0 32px;
+      text-align: center;
+      border-bottom: 1px solid rgba(201,168,76,0.2);
+      margin-bottom: 48px;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .scissors-icon {
+      font-size: 28px;
+      transform: rotate(-45deg);
+      display: inline-block;
+      color: var(--gold);
+    }
+
+    .tagline {
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(42px, 8vw, 72px);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -1px;
+    }
+
+    h1 span {
+      color: var(--gold);
+    }
+
+    .subtitle {
+      margin-top: 12px;
+      font-size: 14px;
+      color: var(--gray);
+      letter-spacing: 1px;
+    }
+
+    /* ── FORM CARD ── */
+    .card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(201,168,76,0.15);
+      border-radius: 16px;
+      padding: 40px;
+      backdrop-filter: blur(8px);
+    }
+
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      color: var(--gold);
+      margin-bottom: 32px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(201,168,76,0.2);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .card { padding: 24px; }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 500;
+    }
+
+    input, select, textarea {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(201,168,76,0.2);
+      border-radius: 8px;
+      color: var(--cream);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      padding: 12px 16px;
+      transition: border-color 0.2s, background 0.2s;
+      outline: none;
+      width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gold);
+      background: rgba(201,168,76,0.06);
+    }
+
+    select option { background: var(--dark); }
+
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.7) sepia(1) saturate(3) hue-rotate(5deg);
+      cursor: pointer;
+    }
+
+    textarea { resize: vertical; min-height: 80px; }
+
+    /* Time slots */
+    .time-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .time-slot {
+      padding: 10px 6px;
+      text-align: center;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(201,168,76,0.15);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--cream);
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .time-slot:hover { border-color: var(--gold); background: rgba(201,168,76,0.08); }
+    .time-slot.selected { background: var(--gold); color: var(--dark); border-color: var(--gold); font-weight: 500; }
+    .time-slot.taken { opacity: 0.3; cursor: not-allowed; text-decoration: line-through; }
+
+    /* Submit */
+    .submit-btn {
+      width: 100%;
+      margin-top: 28px;
+      padding: 16px;
+      background: var(--gold);
+      color: var(--dark);
+      font-family: 'Playfair Display', serif;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .submit-btn:hover { background: var(--gold-light); transform: translateY(-1px); }
+    .submit-btn:active { transform: translateY(0); }
+    .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* Info row */
+    .info-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+
+    .info-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(201,168,76,0.12);
+      border-radius: 100px;
+      font-size: 13px;
+      color: var(--gray);
+    }
+
+    .info-chip span { color: var(--gold); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--brown);
+      border: 1px solid var(--gold);
+      color: var(--cream);
+      padding: 14px 28px;
+      border-radius: 100px;
+      font-size: 14px;
+      z-index: 1000;
+      transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+      text-align: center;
+      min-width: 260px;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.success { border-color: #4caf50; }
+    .toast.error { border-color: var(--red); }
+
+    /* Divider */
+    .divider {
+      text-align: center;
+      color: var(--gray);
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin: 40px 0;
+      position: relative;
+    }
+
+    .divider::before, .divider::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 35%;
+      height: 1px;
+      background: rgba(201,168,76,0.15);
+    }
+
+    .divider::before { left: 0; }
+    .divider::after { right: 0; }
+
+    /* Appointments list */
+    #appointments-list .appt-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(201,168,76,0.12);
+      border-radius: 10px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .appt-info strong {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px;
+      color: var(--cream);
+    }
+
+    .appt-info p {
+      font-size: 13px;
+      color: var(--gray);
+      margin-top: 2px;
+    }
+
+    .appt-time {
+      text-align: right;
+    }
+
+    .appt-time .date {
+      font-size: 20px;
+      font-family: 'Playfair Display', serif;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .appt-time .time {
+      font-size: 12px;
+      color: var(--gray);
+    }
+
+    .cancel-btn {
+      background: none;
+      border: 1px solid rgba(139,32,32,0.4);
+      color: #e88;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.2s;
+    }
+
+    .cancel-btn:hover { background: rgba(139,32,32,0.2); border-color: var(--red); }
+
+    footer {
+      text-align: center;
+      padding: 40px 0;
+      color: rgba(138,127,116,0.5);
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+
+    .loading { opacity: 0.5; pointer-events: none; }
+    .no-appts { text-align: center; color: var(--gray); font-size: 14px; padding: 24px; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header -->
+  <header>
+    <div class="logo-badge">
+      <span class="scissors-icon">✂</span>
+    </div>
+    <p class="tagline">Frizerski salon</p>
+    <h1>Kvrzha <span>Berber</span></h1>
+    <p class="subtitle">Tradicionalni zanat · Moderan stil · Sremska Mitrovica</p>
+  </header>
+
+  <!-- Info chips -->
+  <div class="info-row">
+    <div class="info-chip">📅 <span>Pon–Sub</span>&nbsp;09:00–20:00</div>
+    <div class="info-chip">⏱ <span>Rezervacija</span>&nbsp;min. 2 dana unapred</div>
+    <div class="info-chip">📍 <span>Ulica Primer</span>&nbsp;br. 12, Sremska Mitrovica</div>
+  </div>
+
+  <!-- Booking form -->
+  <div class="card">
+    <div class="card-title">Zakaži termin</div>
+
+    <form id="booking-form">
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Ime i prezime</label>
+          <input type="text" id="name" placeholder="Marko Marković" required />
+        </div>
+
+        <div class="form-group">
+          <label>Broj telefona</label>
+          <input type="tel" id="phone" placeholder="+381 60 123 4567" required />
+        </div>
+
+        <div class="form-group">
+          <label>Usluga</label>
+          <select id="service" required>
+            <option value="">— Izaberi uslugu —</option>
+            <option value="sisanje">Šišanje (30 min) – 800 din</option>
+            <option value="brijanje">Brijanje (20 min) – 600 din</option>
+            <option value="sisanje_brijanje">Šišanje + Brijanje (50 min) – 1200 din</option>
+            <option value="brada">Oblikovanje brade (25 min) – 700 din</option>
+            <option value="tretman">Tretman kose (45 min) – 1500 din</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Datum</label>
+          <input type="date" id="date" required />
+        </div>
+
+        <div class="form-group full">
+          <label>Termin</label>
+          <div class="time-grid" id="time-grid">
+            <p style="color:var(--gray); font-size:13px; grid-column:1/-1;">← Prvo izaberi datum</p>
+          </div>
+          <input type="hidden" id="time" required />
+        </div>
+
+        <div class="form-group full">
+          <label>Napomena (opciono)</label>
+          <textarea id="note" placeholder="Posebni zahtevi, alergije na preparate..."></textarea>
+        </div>
+
+      </div>
+
+      <button type="submit" class="submit-btn" id="submit-btn">Potvrdi rezervaciju</button>
+    </form>
+  </div>
+
+  <!-- Appointments list -->
+  <div class="divider">Nadolazeći termini</div>
+
+  <div id="appointments-list">
+    <p class="no-appts">Učitavanje termina...</p>
+  </div>
+
+  <footer>
+    © 2025 Kvrzha Berber · Sva prava zadržana
+  </footer>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── CONFIG ──
+  // Promeni ovo na URL svog backend-a kada ga deployuješ
+  const API_URL = 'http://localhost:3001';
+
+  // ── MIN DATE (2 dana unapred) ──
+  const dateInput = document.getElementById('date');
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const minDate = new Date(today);
+  minDate.setDate(minDate.getDate() + 2);
+  dateInput.min = minDate.toISOString().split('T')[0];
+
+  // ── TIME SLOTS ──
+  const ALL_SLOTS = [
+    '09:00','09:30','10:00','10:30','11:00','11:30',
+    '12:00','12:30','13:00','13:30','14:00','14:30',
+    '15:00','15:30','16:00','16:30','17:00','17:30',
+    '18:00','18:30','19:00','19:30'
+  ];
+
+  let selectedTime = '';
+
+  dateInput.addEventListener('change', async () => {
+    const date = dateInput.value;
+    if (!date) return;
+    await loadSlots(date);
+  });
+
+  async function loadSlots(date) {
+    const grid = document.getElementById('time-grid');
+    grid.innerHTML = '<p style="color:var(--gray);font-size:13px;grid-column:1/-1">Učitavanje termina...</p>';
+    selectedTime = '';
+    document.getElementById('time').value = '';
+
+    let takenSlots = [];
+    try {
+      const res = await fetch(`${API_URL}/api/slots?date=${date}`);
+      const data = await res.json();
+      takenSlots = data.taken || [];
+    } catch (e) {
+      // Ako backend nije pokrenut, prikaži sve slotove
+    }
+
+    grid.innerHTML = '';
+    ALL_SLOTS.forEach(slot => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'time-slot' + (takenSlots.includes(slot) ? ' taken' : '');
+      btn.textContent = slot;
+      if (!takenSlots.includes(slot)) {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.time-slot').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          selectedTime = slot;
+          document.getElementById('time').value = slot;
+        });
+      }
+      grid.appendChild(btn);
+    });
+  }
+
+  // ── SUBMIT ──
+  document.getElementById('booking-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const name = document.getElementById('name').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const service = document.getElementById('service').value;
+    const date = document.getElementById('date').value;
+    const time = document.getElementById('time').value;
+    const note = document.getElementById('note').value.trim();
+
+    if (!time) { showToast('Molimo izaberi termin!', 'error'); return; }
+
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.textContent = 'Slanje...';
+
+    try {
+      const res = await fetch(`${API_URL}/api/book`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, phone, service, date, time, note })
+      });
+      const data = await res.json();
+
+      if (res.ok) {
+        showToast('✓ Termin uspešno zakazan!', 'success');
+        e.target.reset();
+        selectedTime = '';
+        document.getElementById('time-grid').innerHTML = '<p style="color:var(--gray);font-size:13px;grid-column:1/-1">← Prvo izaberi datum</p>';
+        loadAppointments();
+      } else {
+        showToast(data.error || 'Greška pri rezervaciji.', 'error');
+      }
+    } catch (err) {
+      showToast('Ne mogu da se povežem sa serverom.', 'error');
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Potvrdi rezervaciju';
+  });
+
+  // ── LOAD APPOINTMENTS ──
+  async function loadAppointments() {
+    const list = document.getElementById('appointments-list');
+    try {
+      const res = await fetch(`${API_URL}/api/appointments`);
+      const data = await res.json();
+      if (!data.appointments || data.appointments.length === 0) {
+        list.innerHTML = '<p class="no-appts">Nema nadolazećih termina.</p>';
+        return;
+      }
+      list.innerHTML = data.appointments.map(a => `
+        <div class="appt-card">
+          <div class="appt-info">
+            <strong>${a.name}</strong>
+            <p>${serviceLabel(a.service)} · ${a.phone}</p>
+            ${a.note ? `<p style="font-style:italic;font-size:12px;margin-top:4px;color:rgba(138,127,116,0.7)">"${a.note}"</p>` : ''}
+          </div>
+          <div class="appt-time">
+            <div class="date">${formatDate(a.date)}</div>
+            <div class="time">${a.time}</div>
+          </div>
+          <button class="cancel-btn" onclick="cancelAppt('${a.id}')">Otkaži</button>
+        </div>
+      `).join('');
+    } catch {
+      list.innerHTML = '<p class="no-appts">Backend nije pokrenut – termini se ne prikazuju.</p>';
+    }
+  }
+
+  async function cancelAppt(id) {
+    if (!confirm('Otkazati termin?')) return;
+    try {
+      const res = await fetch(`${API_URL}/api/appointments/${id}`, { method: 'DELETE' });
+      if (res.ok) { showToast('Termin otkazan.', 'success'); loadAppointments(); }
+    } catch { showToast('Greška.', 'error'); }
+  }
+
+  function serviceLabel(s) {
+    const map = {
+      sisanje: 'Šišanje',
+      brijanje: 'Brijanje',
+      sisanje_brijanje: 'Šišanje + Brijanje',
+      brada: 'Oblikovanje brade',
+      tretman: 'Tretman kose'
+    };
+    return map[s] || s;
+  }
+
+  function formatDate(d) {
+    const [y, m, day] = d.split('-');
+    const months = ['Jan','Feb','Mar','Apr','Maj','Jun','Jul','Avg','Sep','Okt','Nov','Dec'];
+    return `${parseInt(day)}. ${months[parseInt(m)-1]}`;
+  }
+
+  // ── TOAST ──
+  function showToast(msg, type = '') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast ' + type;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  // Init
+  loadAppointments();
+</script>
+</body>
+</html>
